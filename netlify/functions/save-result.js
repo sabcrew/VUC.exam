@@ -11,7 +11,7 @@ exports.handler = async (event) => {
     const nickname = String(data.nickname || "").trim();
     const total = Number(data.total);
     const correct = Number(data.correct);
-    if (!nickname || nickname.length > 50 || total !== 30 || !Number.isInteger(correct) || correct < 0 || correct > 30) {
+    if (!nickname || nickname.length > 50 || total !== 50 || !Number.isInteger(correct) || correct < 0 || correct > 50) {
       return { statusCode: 400, headers, body: JSON.stringify({ error: "Invalid exam result" }) };
     }
     const percent = Math.round(correct / total * 100);
