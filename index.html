@@ -261,25 +261,10 @@ button.secondary,.menu-close,#skip,#prev{background:#171717!important;color:#ddd
 .menu-caption,footer{color:#777!important}
 .menu-shade{background:rgba(0,0,0,.78)!important}
 @media(max-width:600px){header.panel{padding:23px 17px!important}}
-</style></head><body><button id="menuToggle" class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span><span></span></button>
-<div id="menuShade" class="menu-shade hidden"></div>
-<nav id="sideMenu" class="side-menu hidden" aria-label="Главное меню">
-<div class="menu-heading"><span>ВУЦ</span><button id="menuClose" class="menu-close" type="button" aria-label="Закрыть меню">×</button></div>
-<div class="menu-caption">НАВИГАЦИЯ</div>
-<button id="menuPersonnel" class="menu-link" type="button"><span class="menu-link-icon">▤</span>Рейтинг военнослужащих</button>
-</nav>
-<main class="wrap">
+</style></head><body><main class="wrap">
 <header class="panel"><div class="eyebrow">AMAZING ONLINE • ROSE</div><h1>Аттестация личного состава</h1><p>Учебная проверка знаний нормативных документов воинской части.</p><div class="notice">Тест создан для игрового проекта AMAZING ONLINE ROSE. Перед применением сверяйте нормы с актуальными публикациями форума. Игровые правила не имеют силы в реальной жизни.</div></header>
 <section class="panel" id="setup"><div class="eyebrow">РАЗДЕЛ I · ДОПУСК К ЭКЗАМЕНУ</div><h2>Регистрация на экзамен</h2><div class="grid"><div class="field"><label>Игровой ник военнослужащего</label><input id="student" placeholder="Введите свой игровой ник" autocomplete="off" required></div></div><p class="muted" style="margin:10px 0 0">Экзамен включает 50 вопросов: 20 теоретических, 20 ситуационных и 10 заданий на анализ действий.</p>
 <div class="exam-stats"><div class="stat"><small>Вопросов</small><strong>50</strong></div><div class="stat"><small>Проходной балл</small><strong>80%</strong></div></div><div class="actions"><button id="start" type="button">Начать экзамен</button><button class="secondary" id="rules">Правила проведения</button></div><div id="startStatus" class="start-status" role="status" aria-live="polite"></div><div class="feedback" style="margin-top:14px">В экзамен включены УК, ФЗ о служебных и охраняемых территориях и внутренний устав ВЧ. Всего — 50 вопросов: теория, ситуации и анализ правомерности действий.</div><div id="rulebox" class="feedback hidden">военнослужащий отвечает самостоятельно. На каждый вопрос выбирается один вариант. После ответа показывается пояснение. В конце выводится процент, зачёт/незачёт и разбор ошибок. Рекомендуемый проходной балл — 80%.</div></section>
-<section class="panel hidden" id="leaderboard">
-<div class="eyebrow">ВУЦ · СПИСОК ЛИЧНОГО СОСТАВА</div>
-<h2>Рейтинг военнослужащих</h2>
-<p class="muted">Показываются только ник, место, лучший процент и итог. Ответы и вопросы экзамена недоступны другим военнослужащим.</p>
-<div class="actions"><button id="refreshLeaderboard" type="button">Обновить рейтинг</button><button class="secondary" id="closeLeaderboard" type="button">Назад</button></div>
-<div id="leaderboardStatus" class="feedback" role="status" aria-live="polite" style="margin-top:14px">Загрузка рейтинга…</div>
-<div class="tablewrap" style="min-width:0"><div class="leaderboard-head"><span>Место</span><span>военнослужащий</span><span style="text-align:right">Баллы</span><span style="text-align:right">Итог</span></div><div id="leaderboardRows"></div></div>
-</section>
 <section class="panel hidden" id="quiz"><div class="exam-tools"><span class="pill" id="section">РАЗДЕЛ</span><span class="pill" id="counter">Вопрос 1/50</span><span class="pill">Время: <b id="timer">00:00</b></span></div><div class="exam-stats"><div class="stat"><small>Отвечено</small><strong id="answered">0 / 50</strong></div><div class="stat"><small>Верно</small><strong id="correctCount">0</strong></div><div class="stat"><small>Осталось</small><strong id="remaining">50</strong></div></div><div class="progress"><div class="bar" id="bar"></div></div><div class="question" id="q"></div><div class="answers" id="answers"></div><div class="feedback hidden" id="fb"></div><div class="actions"><button id="next" disabled>Следующий вопрос</button><button class="secondary" id="skip">Пропустить вопрос</button><button class="secondary" id="quit">Завершить досрочно</button></div><p class="muted" style="font-size:11px;margin:12px 0 0">Подсказка: можно выбрать ответ клавишами 1–4. Пропущенные вопросы будут отмечены в итогах.</p></section>
 <section class="panel hidden" id="result"><div class="eyebrow">ЭКЗАМЕН ЗАВЕРШЁН</div><h2 id="rtitle"></h2><div class="score" id="score"></div><p id="verdict"></p><div id="resultMeta"></div><div class="actions"><button id="print">Печать результата</button><button class="secondary" id="again">Новый экзамен</button></div><h3>Разбор ответов</h3><div id="saveStatus" class="feedback" role="status" aria-live="polite">Отправка результата в журнал…</div><div id="review"></div></section><footer>SERVER: ROSE • ВУЦ • Учебный инструмент куратора</footer></main>
 <script>
@@ -397,47 +382,6 @@ async function saveResult(data){
     status.textContent="Не удалось сохранить результат автоматически: "+error.message+". Сообщите проверяющему.";
   }
 }
-
-async function loadLeaderboard(){
-  const status=$("leaderboardStatus"),rows=$("leaderboardRows"),button=$("refreshLeaderboard");
-  status.textContent="Загружаем результаты из базы ВУЦ…";
-  rows.textContent="";
-  button.disabled=true;
-  try{
-    const response=await fetch("/.netlify/functions/leaderboard",{method:"GET",cache:"no-store"});
-    const data=await response.json();
-    if(!response.ok)throw new Error((data.error||"Ошибка загрузки")+(data.details?" — "+data.details:"")+" (HTTP "+response.status+")");
-    if(!data.ranking||!data.ranking.length){status.textContent="Пока нет результатов для рейтинга.";return}
-    data.ranking.forEach(item=>{
-      const row=document.createElement("div");row.className="leaderboard-row";
-      const place=document.createElement("span");place.className="place";place.textContent="#"+item.place;
-      const nickname=document.createElement("span");nickname.className="leader-name";nickname.textContent=item.nickname;
-      const percent=document.createElement("span");percent.className="leader-percent";percent.textContent=item.percent+"%";
-      const result=document.createElement("span");result.className="leader-status "+(item.status==="Сдал"?"pass":"fail");result.textContent=item.status;
-      row.append(place,nickname,percent,result);rows.appendChild(row);
-    });
-    status.textContent="Рейтинг обновлён. Учитывается лучший результат каждого военнослужащего.";
-  }catch(error){status.textContent="Не удалось загрузить рейтинг: "+error.message+". Если ошибка повторится, отправьте это сообщение администратору."}
-  finally{button.disabled=false}
-}
-function closeSideMenu(){
-  $("sideMenu").classList.add("hidden");$("menuShade").classList.add("hidden");
-  $("menuToggle").setAttribute("aria-expanded","false");
-}
-$("menuToggle").onclick=()=>{
-  const opening=$("sideMenu").classList.contains("hidden");
-  $("sideMenu").classList.toggle("hidden",!opening);
-  $("menuShade").classList.toggle("hidden",!opening);
-  $("menuToggle").setAttribute("aria-expanded",String(opening));
-};
-$("menuClose").onclick=closeSideMenu;
-$("menuShade").onclick=closeSideMenu;
-$("menuPersonnel").onclick=()=>{
-  closeSideMenu();$("setup").classList.add("hidden");$("leaderboard").classList.remove("hidden");
-  loadLeaderboard();window.scrollTo({top:0,behavior:"smooth"});
-};
-$("closeLeaderboard").onclick=()=>{$("leaderboard").classList.add("hidden");$("setup").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
-$("refreshLeaderboard").onclick=loadLeaderboard;
 
 function shortBasis(q){if(q[0]==="УК"){const m=(q[5]||"").match(/(?:стать(?:я|и)\s*)(\d+)/i);return m?"УК "+m[1]:"УК";}if(q[0]==="Устав"){const m=(q[5]||"").match(/статья\s*(\d+)/i);return m?"Устав "+m[1]:"Устав";}if(q[0]==="ФЗ"){const law=(q[5]||"").match(/№\s*(\d+)-ФЗ/i);const art=(q[5]||"").match(/статья\s*(\d+)/i);return "ФЗ"+(law?" №"+law[1]:"")+(art?", ст. "+art[1]:"");}return q[0]||""}
 function categoryOf(q){const src=(q[5]||'');if(q[0]==='УК')return 'uk';if(q[0]==='Устав')return 'charter';if(src.includes('№3-ФЗ')||src.includes('служебных и охраняемых территориях'))return 'territory';if(src.includes('№2-ФЗ'))return 'weapons';return 'other'}
