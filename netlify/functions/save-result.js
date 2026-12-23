@@ -16,7 +16,7 @@ exports.handler = async (event) => {
     }
     const percent = Math.round(correct / total * 100);
     const fields = {
-      "Ник курсанта": nickname,
+      "Ник военнослужащего": nickname,
       "Дата экзамена": new Date().toISOString(),
       "Раздел": "Смешанный",
       "Всего вопросов": total,
