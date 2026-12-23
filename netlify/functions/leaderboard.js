@@ -35,7 +35,7 @@ exports.handler = async (event) => {
       );
       const result = await response.json();
       if (!response.ok) {
-        throw new Error("Airtable API HTTP " + response.status + ": " + (result.error?.message || "Airtable request failed"));
+        throw new Error("Airtable API HTTP " + response.status + " (" + (result.error?.type || "unknown") + "): " + (result.error?.message || "Airtable request failed"));
       }
       allRecords.push(...(result.records || []));
       offset = result.offset || "";
