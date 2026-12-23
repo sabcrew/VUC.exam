@@ -212,13 +212,32 @@ button.secondary,#prev,#skip{background:#111!important;color:#ddd!important;bord
 #leaderboard .leader-status.fail{color:#d98282}
 #leaderboard .leaderboard-head{display:grid;grid-template-columns:58px minmax(0,1fr) 70px 95px;gap:12px;padding:9px 14px;color:#a9b8c6;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
 @media(max-width:520px){#leaderboard .leaderboard-row,#leaderboard .leaderboard-head{grid-template-columns:42px minmax(0,1fr) 56px 74px;gap:7px;padding-left:9px;padding-right:9px}#leaderboard .leader-status{font-size:10px}}
-</style></head><body><main class="wrap">
+
+/* Side navigation */
+.menu-toggle{position:fixed;top:17px;left:17px;z-index:1002;width:46px;height:44px;padding:10px;background:#172536;border:1px solid rgba(210,180,119,.42);border-radius:10px;display:flex;flex-direction:column;justify-content:center;gap:5px;box-shadow:0 8px 24px rgba(0,0,0,.32)}
+.menu-toggle span{display:block;width:21px;height:2px;background:#e4cfaa;border-radius:2px}
+.menu-shade{position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:1003}
+.side-menu{position:fixed;z-index:1004;left:0;top:0;bottom:0;width:min(310px,84vw);padding:24px 18px;background:linear-gradient(180deg,#172536,#0d1621);border-right:1px solid rgba(210,180,119,.3);box-shadow:18px 0 50px rgba(0,0,0,.42)}
+.menu-heading{display:flex;align-items:center;justify-content:space-between;color:#d2b477;font-size:19px;font-weight:850;letter-spacing:.18em;padding:8px 4px 24px;border-bottom:1px solid rgba(160,181,201,.16)}
+.menu-close{background:transparent;color:#dbe4ec;border:1px solid #40536a;padding:3px 11px;font-size:25px;line-height:1.2}
+.menu-caption{font-size:10px;letter-spacing:.17em;color:#8798a8;margin:24px 8px 10px}
+.menu-link{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:rgba(210,180,119,.12);border:1px solid rgba(210,180,119,.3);color:#f0e4cd;padding:14px;border-radius:9px}
+.menu-link-icon{font-size:19px;color:#d2b477}
+@media(max-width:600px){.menu-toggle{top:12px;left:12px}.wrap{padding-top:68px}header.panel{padding-top:24px}}
+</style></head><body><button id="menuToggle" class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span><span></span></button>
+<div id="menuShade" class="menu-shade hidden"></div>
+<nav id="sideMenu" class="side-menu hidden" aria-label="Главное меню">
+<div class="menu-heading"><span>ВУЦ</span><button id="menuClose" class="menu-close" type="button" aria-label="Закрыть меню">×</button></div>
+<div class="menu-caption">НАВИГАЦИЯ</div>
+<button id="menuPersonnel" class="menu-link" type="button"><span class="menu-link-icon">▤</span>Военнослужащие</button>
+</nav>
+<main class="wrap">
 <header class="panel"><div class="eyebrow">AMAZING ONLINE • ROSE</div><h1>Аттестация личного состава</h1><p>Учебная проверка знаний нормативных документов воинской части.</p><div class="notice">Тест создан для игрового проекта AMAZING ONLINE ROSE. Перед применением сверяйте нормы с актуальными публикациями форума. Игровые правила не имеют силы в реальной жизни.</div></header>
 <section class="panel" id="setup"><div class="eyebrow">РАЗДЕЛ I · ДОПУСК К ЭКЗАМЕНУ</div><h2>Регистрация на экзамен</h2><div class="grid"><div class="field"><label>Игровой ник курсанта</label><input id="student" placeholder="Введите свой игровой ник" autocomplete="off" required></div></div><p class="muted" style="margin:10px 0 0">Экзамен включает 50 вопросов: 20 теоретических, 20 ситуационных и 10 заданий на анализ действий.</p>
-<div class="exam-stats"><div class="stat"><small>Вопросов</small><strong>50</strong></div><div class="stat"><small>Проходной балл</small><strong>80%</strong></div></div><div class="actions"><button id="start" type="button">Начать экзамен</button><button class="secondary" id="rules">Правила проведения</button><button class="secondary" id="openLeaderboard" type="button">Рейтинг курсантов</button></div><div id="startStatus" class="start-status" role="status" aria-live="polite"></div><div class="feedback" style="margin-top:14px">В экзамен включены УК, ФЗ о служебных и охраняемых территориях и внутренний устав ВЧ. Всего — 50 вопросов: теория, ситуации и анализ правомерности действий.</div><div id="rulebox" class="feedback hidden">Курсант отвечает самостоятельно. На каждый вопрос выбирается один вариант. После ответа показывается пояснение. В конце выводится процент, зачёт/незачёт и разбор ошибок. Рекомендуемый проходной балл — 80%.</div></section>
+<div class="exam-stats"><div class="stat"><small>Вопросов</small><strong>50</strong></div><div class="stat"><small>Проходной балл</small><strong>80%</strong></div></div><div class="actions"><button id="start" type="button">Начать экзамен</button><button class="secondary" id="rules">Правила проведения</button></div><div id="startStatus" class="start-status" role="status" aria-live="polite"></div><div class="feedback" style="margin-top:14px">В экзамен включены УК, ФЗ о служебных и охраняемых территориях и внутренний устав ВЧ. Всего — 50 вопросов: теория, ситуации и анализ правомерности действий.</div><div id="rulebox" class="feedback hidden">Курсант отвечает самостоятельно. На каждый вопрос выбирается один вариант. После ответа показывается пояснение. В конце выводится процент, зачёт/незачёт и разбор ошибок. Рекомендуемый проходной балл — 80%.</div></section>
 <section class="panel hidden" id="leaderboard">
-<div class="eyebrow">ВУЦ · ОБЩИЙ ЗАЧЁТ</div>
-<h2>Рейтинг курсантов</h2>
+<div class="eyebrow">ВУЦ · СПИСОК ЛИЧНОГО СОСТАВА</div>
+<h2>Военнослужащие</h2>
 <p class="muted">Показываются только ник, место, лучший процент и итог. Ответы и вопросы экзамена недоступны другим курсантам.</p>
 <div class="actions"><button id="refreshLeaderboard" type="button">Обновить рейтинг</button><button class="secondary" id="closeLeaderboard" type="button">Назад</button></div>
 <div id="leaderboardStatus" class="feedback" role="status" aria-live="polite" style="margin-top:14px">Загрузка рейтинга…</div>
@@ -364,7 +383,22 @@ async function loadLeaderboard(){
   }catch(error){status.textContent="Не удалось загрузить рейтинг. Попробуйте обновить страницу позже."}
   finally{button.disabled=false}
 }
-$("openLeaderboard").onclick=()=>{$("setup").classList.add("hidden");$("leaderboard").classList.remove("hidden");loadLeaderboard();window.scrollTo({top:0,behavior:"smooth"})};
+function closeSideMenu(){
+  $("sideMenu").classList.add("hidden");$("menuShade").classList.add("hidden");
+  $("menuToggle").setAttribute("aria-expanded","false");
+}
+$("menuToggle").onclick=()=>{
+  const opening=$("sideMenu").classList.contains("hidden");
+  $("sideMenu").classList.toggle("hidden",!opening);
+  $("menuShade").classList.toggle("hidden",!opening);
+  $("menuToggle").setAttribute("aria-expanded",String(opening));
+};
+$("menuClose").onclick=closeSideMenu;
+$("menuShade").onclick=closeSideMenu;
+$("menuPersonnel").onclick=()=>{
+  closeSideMenu();$("setup").classList.add("hidden");$("leaderboard").classList.remove("hidden");
+  loadLeaderboard();window.scrollTo({top:0,behavior:"smooth"});
+};
 $("closeLeaderboard").onclick=()=>{$("leaderboard").classList.add("hidden");$("setup").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
 $("refreshLeaderboard").onclick=loadLeaderboard;
 
