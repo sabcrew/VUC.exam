@@ -200,10 +200,30 @@ button.secondary,#prev,#skip{background:#111!important;color:#ddd!important;bord
 .feedback,#fb{background:#090909!important;border:1px solid #292929!important;border-radius:8px!important;color:#ccc!important}.review{border-top:1px solid #252525!important}.good{color:#8ed3a2!important}.bad{color:#e59a9a!important}footer{border-color:#222!important;color:#666!important}.hidden{display:none!important}
 @media(max-width:650px){.wrap{padding:12px 10px 28px}.panel{padding:17px 14px!important}header.panel{padding:22px 17px!important}h1{font-size:27px;max-width:100%}.answers{grid-template-columns:1fr}.answer{min-height:58px}.exam-stats{gap:6px}.stat{padding:10px 8px!important}.stat strong{font-size:17px}.stat small{font-size:8px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Public course leaderboard */
+#leaderboard .leaderboard-row{display:grid;grid-template-columns:58px minmax(0,1fr) 70px 95px;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid rgba(160,181,201,.13)}
+#leaderboard .leaderboard-row:last-child{border-bottom:0}
+#leaderboard .place{color:#e5c78e;font-weight:850;font-variant-numeric:tabular-nums}
+#leaderboard .leader-name{font-weight:750;overflow-wrap:anywhere}
+#leaderboard .leader-percent{text-align:right;color:#e5c78e;font-weight:850;font-variant-numeric:tabular-nums}
+#leaderboard .leader-status{font-size:11px;text-align:right;color:#9eacba}
+#leaderboard .leader-status.pass{color:#83c6a0}
+#leaderboard .leader-status.fail{color:#d98282}
+#leaderboard .leaderboard-head{display:grid;grid-template-columns:58px minmax(0,1fr) 70px 95px;gap:12px;padding:9px 14px;color:#a9b8c6;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+@media(max-width:520px){#leaderboard .leaderboard-row,#leaderboard .leaderboard-head{grid-template-columns:42px minmax(0,1fr) 56px 74px;gap:7px;padding-left:9px;padding-right:9px}#leaderboard .leader-status{font-size:10px}}
 </style></head><body><main class="wrap">
 <header class="panel"><div class="eyebrow">AMAZING ONLINE • ROSE</div><h1>Аттестация личного состава</h1><p>Учебная проверка знаний нормативных документов воинской части.</p><div class="notice">Тест создан для игрового проекта AMAZING ONLINE ROSE. Перед применением сверяйте нормы с актуальными публикациями форума. Игровые правила не имеют силы в реальной жизни.</div></header>
 <section class="panel" id="setup"><div class="eyebrow">РАЗДЕЛ I · ДОПУСК К ЭКЗАМЕНУ</div><h2>Регистрация на экзамен</h2><div class="grid"><div class="field"><label>Игровой ник курсанта</label><input id="student" placeholder="Введите свой игровой ник" autocomplete="off" required></div></div><p class="muted" style="margin:10px 0 0">Экзамен включает 50 вопросов: 20 теоретических, 20 ситуационных и 10 заданий на анализ действий.</p>
-<div class="exam-stats"><div class="stat"><small>Вопросов</small><strong>50</strong></div><div class="stat"><small>Проходной балл</small><strong>80%</strong></div></div><div class="actions"><button id="start" type="button">Начать экзамен</button><button class="secondary" id="rules">Правила проведения</button></div><div id="startStatus" class="start-status" role="status" aria-live="polite"></div><div class="feedback" style="margin-top:14px">В экзамен включены УК, ФЗ о служебных и охраняемых территориях и внутренний устав ВЧ. Всего — 50 вопросов: теория, ситуации и анализ правомерности действий.</div><div id="rulebox" class="feedback hidden">Курсант отвечает самостоятельно. На каждый вопрос выбирается один вариант. После ответа показывается пояснение. В конце выводится процент, зачёт/незачёт и разбор ошибок. Рекомендуемый проходной балл — 80%.</div></section>
+<div class="exam-stats"><div class="stat"><small>Вопросов</small><strong>50</strong></div><div class="stat"><small>Проходной балл</small><strong>80%</strong></div></div><div class="actions"><button id="start" type="button">Начать экзамен</button><button class="secondary" id="rules">Правила проведения</button><button class="secondary" id="openLeaderboard" type="button">Рейтинг курсантов</button></div><div id="startStatus" class="start-status" role="status" aria-live="polite"></div><div class="feedback" style="margin-top:14px">В экзамен включены УК, ФЗ о служебных и охраняемых территориях и внутренний устав ВЧ. Всего — 50 вопросов: теория, ситуации и анализ правомерности действий.</div><div id="rulebox" class="feedback hidden">Курсант отвечает самостоятельно. На каждый вопрос выбирается один вариант. После ответа показывается пояснение. В конце выводится процент, зачёт/незачёт и разбор ошибок. Рекомендуемый проходной балл — 80%.</div></section>
+<section class="panel hidden" id="leaderboard">
+<div class="eyebrow">ВУЦ · ОБЩИЙ ЗАЧЁТ</div>
+<h2>Рейтинг курсантов</h2>
+<p class="muted">Показываются только ник, место, лучший процент и итог. Ответы и вопросы экзамена недоступны другим курсантам.</p>
+<div class="actions"><button id="refreshLeaderboard" type="button">Обновить рейтинг</button><button class="secondary" id="closeLeaderboard" type="button">Назад</button></div>
+<div id="leaderboardStatus" class="feedback" role="status" aria-live="polite" style="margin-top:14px">Загрузка рейтинга…</div>
+<div class="tablewrap" style="min-width:0"><div class="leaderboard-head"><span>Место</span><span>Курсант</span><span style="text-align:right">Баллы</span><span style="text-align:right">Итог</span></div><div id="leaderboardRows"></div></div>
+</section>
 <section class="panel hidden" id="quiz"><div class="exam-tools"><span class="pill" id="section">РАЗДЕЛ</span><span class="pill" id="counter">Вопрос 1/50</span><span class="pill">Время: <b id="timer">00:00</b></span></div><div class="exam-stats"><div class="stat"><small>Отвечено</small><strong id="answered">0 / 50</strong></div><div class="stat"><small>Верно</small><strong id="correctCount">0</strong></div><div class="stat"><small>Осталось</small><strong id="remaining">50</strong></div></div><div class="progress"><div class="bar" id="bar"></div></div><div class="question" id="q"></div><div class="answers" id="answers"></div><div class="feedback hidden" id="fb"></div><div class="actions"><button id="next" disabled>Следующий вопрос</button><button class="secondary" id="skip">Пропустить вопрос</button><button class="secondary" id="quit">Завершить досрочно</button></div><p class="muted" style="font-size:11px;margin:12px 0 0">Подсказка: можно выбрать ответ клавишами 1–4. Пропущенные вопросы будут отмечены в итогах.</p></section>
 <section class="panel hidden" id="result"><div class="eyebrow">ЭКЗАМЕН ЗАВЕРШЁН</div><h2 id="rtitle"></h2><div class="score" id="score"></div><p id="verdict"></p><div id="resultMeta"></div><div class="actions"><button id="print">Печать результата</button><button class="secondary" id="again">Новый экзамен</button></div><h3>Разбор ответов</h3><div id="saveStatus" class="feedback" role="status" aria-live="polite">Отправка результата в журнал…</div><div id="review"></div></section><footer>SERVER: ROSE • ВУЦ • Учебный инструмент куратора</footer></main>
 <script>
@@ -321,6 +341,32 @@ async function saveResult(data){
     status.textContent="Не удалось сохранить результат автоматически: "+error.message+". Сообщите проверяющему.";
   }
 }
+
+async function loadLeaderboard(){
+  const status=$("leaderboardStatus"),rows=$("leaderboardRows"),button=$("refreshLeaderboard");
+  status.textContent="Загружаем результаты из базы ВУЦ…";
+  rows.textContent="";
+  button.disabled=true;
+  try{
+    const response=await fetch("/.netlify/functions/leaderboard",{method:"GET",cache:"no-store"});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Ошибка загрузки");
+    if(!data.ranking||!data.ranking.length){status.textContent="Пока нет результатов для рейтинга.";return}
+    data.ranking.forEach(item=>{
+      const row=document.createElement("div");row.className="leaderboard-row";
+      const place=document.createElement("span");place.className="place";place.textContent="#"+item.place;
+      const nickname=document.createElement("span");nickname.className="leader-name";nickname.textContent=item.nickname;
+      const percent=document.createElement("span");percent.className="leader-percent";percent.textContent=item.percent+"%";
+      const result=document.createElement("span");result.className="leader-status "+(item.status==="Сдал"?"pass":"fail");result.textContent=item.status;
+      row.append(place,nickname,percent,result);rows.appendChild(row);
+    });
+    status.textContent="Рейтинг обновлён. Учитывается лучший результат каждого курсанта.";
+  }catch(error){status.textContent="Не удалось загрузить рейтинг. Попробуйте обновить страницу позже."}
+  finally{button.disabled=false}
+}
+$("openLeaderboard").onclick=()=>{$("setup").classList.add("hidden");$("leaderboard").classList.remove("hidden");loadLeaderboard();window.scrollTo({top:0,behavior:"smooth"})};
+$("closeLeaderboard").onclick=()=>{$("leaderboard").classList.add("hidden");$("setup").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
+$("refreshLeaderboard").onclick=loadLeaderboard;
 
 function shortBasis(q){if(q[0]==="УК"){const m=(q[5]||"").match(/(?:стать(?:я|и)\s*)(\d+)/i);return m?"УК "+m[1]:"УК";}if(q[0]==="Устав"){const m=(q[5]||"").match(/статья\s*(\d+)/i);return m?"Устав "+m[1]:"Устав";}if(q[0]==="ФЗ"){const law=(q[5]||"").match(/№\s*(\d+)-ФЗ/i);const art=(q[5]||"").match(/статья\s*(\d+)/i);return "ФЗ"+(law?" №"+law[1]:"")+(art?", ст. "+art[1]:"");}return q[0]||""}
 function categoryOf(q){const src=(q[5]||'');if(q[0]==='УК')return 'uk';if(q[0]==='Устав')return 'charter';if(src.includes('№3-ФЗ')||src.includes('служебных и охраняемых территориях'))return 'territory';if(src.includes('№2-ФЗ'))return 'weapons';return 'other'}
