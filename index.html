@@ -266,7 +266,7 @@ button.secondary,.menu-close,#skip,#prev{background:#171717!important;color:#ddd
 <nav id="sideMenu" class="side-menu hidden" aria-label="Главное меню">
 <div class="menu-heading"><span>ВУЦ</span><button id="menuClose" class="menu-close" type="button" aria-label="Закрыть меню">×</button></div>
 <div class="menu-caption">НАВИГАЦИЯ</div>
-<button id="menuPersonnel" class="menu-link" type="button"><span class="menu-link-icon">▤</span>Рейтинг военнослужащих и курсантов</button>
+<button id="menuPersonnel" class="menu-link" type="button"><span class="menu-link-icon">▤</span>Рейтинг военнослужащих</button>
 </nav>
 <main class="wrap">
 <header class="panel"><div class="eyebrow">AMAZING ONLINE • ROSE</div><h1>Аттестация личного состава</h1><p>Учебная проверка знаний нормативных документов воинской части.</p><div class="notice">Тест создан для игрового проекта AMAZING ONLINE ROSE. Перед применением сверяйте нормы с актуальными публикациями форума. Игровые правила не имеют силы в реальной жизни.</div></header>
@@ -274,7 +274,7 @@ button.secondary,.menu-close,#skip,#prev{background:#171717!important;color:#ddd
 <div class="exam-stats"><div class="stat"><small>Вопросов</small><strong>50</strong></div><div class="stat"><small>Проходной балл</small><strong>80%</strong></div></div><div class="actions"><button id="start" type="button">Начать экзамен</button><button class="secondary" id="rules">Правила проведения</button></div><div id="startStatus" class="start-status" role="status" aria-live="polite"></div><div class="feedback" style="margin-top:14px">В экзамен включены УК, ФЗ о служебных и охраняемых территориях и внутренний устав ВЧ. Всего — 50 вопросов: теория, ситуации и анализ правомерности действий.</div><div id="rulebox" class="feedback hidden">Курсант отвечает самостоятельно. На каждый вопрос выбирается один вариант. После ответа показывается пояснение. В конце выводится процент, зачёт/незачёт и разбор ошибок. Рекомендуемый проходной балл — 80%.</div></section>
 <section class="panel hidden" id="leaderboard">
 <div class="eyebrow">ВУЦ · СПИСОК ЛИЧНОГО СОСТАВА</div>
-<h2>Рейтинг военнослужащих и курсантов</h2>
+<h2>Рейтинг военнослужащих</h2>
 <p class="muted">Показываются только ник, место, лучший процент и итог. Ответы и вопросы экзамена недоступны другим курсантам.</p>
 <div class="actions"><button id="refreshLeaderboard" type="button">Обновить рейтинг</button><button class="secondary" id="closeLeaderboard" type="button">Назад</button></div>
 <div id="leaderboardStatus" class="feedback" role="status" aria-live="polite" style="margin-top:14px">Загрузка рейтинга…</div>
@@ -406,7 +406,7 @@ async function loadLeaderboard(){
   try{
     const response=await fetch("/.netlify/functions/leaderboard",{method:"GET",cache:"no-store"});
     const data=await response.json();
-    if(!response.ok)throw new Error(data.error||"Ошибка загрузки");
+    if(!response.ok)throw new Error((data.error||"Ошибка загрузки")+(data.details?" — "+data.details:"")+" (HTTP "+response.status+")");
     if(!data.ranking||!data.ranking.length){status.textContent="Пока нет результатов для рейтинга.";return}
     data.ranking.forEach(item=>{
       const row=document.createElement("div");row.className="leaderboard-row";
@@ -417,7 +417,7 @@ async function loadLeaderboard(){
       row.append(place,nickname,percent,result);rows.appendChild(row);
     });
     status.textContent="Рейтинг обновлён. Учитывается лучший результат каждого курсанта.";
-  }catch(error){status.textContent="Не удалось загрузить рейтинг. Попробуйте обновить страницу позже."}
+  }catch(error){status.textContent="Не удалось загрузить рейтинг: "+error.message+". Если ошибка повторится, отправьте это сообщение администратору."}
   finally{button.disabled=false}
 }
 function closeSideMenu(){
