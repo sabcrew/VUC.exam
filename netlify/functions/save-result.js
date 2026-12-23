@@ -16,15 +16,15 @@ exports.handler = async (event) => {
     }
     const percent = Math.round(correct / total * 100);
     const fields = {
-      "Ник военнослужащего": nickname,
-      "Дата экзамена": new Date().toISOString(),
-      "Раздел": "Смешанный",
-      "Всего вопросов": total,
-      "Правильных ответов": correct,
-      "Неправильных ответов": total - correct,
-      "Процент": percent / 100,
-      "Итог": percent >= 80 ? "Сдал" : "Не сдал",
-      "Комментарий": "Продолжительность: " + String(data.elapsed || "не указана").slice(0, 20)
+      "fldQoZPjJqOG4DvJk": nickname,
+      "fldHL4qif6ulK5KGT": new Date().toISOString(),
+      "fld9R9nuWgtEuZNlm": "Смешанный",
+      "fldMJFbdTXeoo7xXo": total,
+      "fldmep4kuEo3jYjKy": correct,
+      "fldRNUj0SQ9boOuEE": total - correct,
+      "fldMPAQf3aCSDiHmn": percent / 100,
+      "fldirE5AdADNfgVv7": percent >= 80 ? "Сдал" : "Не сдал",
+      "fldxmZIO95ANwZzDn": "Продолжительность: " + String(data.elapsed || "не указана").slice(0, 20)
     };
     const response = await fetch("https://api.airtable.com/v0/" + encodeURIComponent(baseId) + "/" + encodeURIComponent(tableId), {
       method: "POST",
@@ -33,7 +33,7 @@ exports.handler = async (event) => {
     });
     const result = await response.json();
     if (!response.ok) {
-      return { statusCode: 502, headers, body: JSON.stringify({ error: "Airtable rejected the record", details: result.error?.message || "Unknown Airtable error" }) };
+      return { statusCode: 502, headers, body: JSON.stringify({ error: "Airtable rejected the record", details: "Airtable API HTTP " + response.status + " (" + (result.error?.type || "unknown") + "): " + (result.error?.message || "Unknown Airtable error") }) };
     }
     return { statusCode: 200, headers, body: JSON.stringify({ ok: true, recordId: result.records?.[0]?.id }) };
   } catch (error) {
