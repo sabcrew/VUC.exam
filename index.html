@@ -224,12 +224,49 @@ button.secondary,#prev,#skip{background:#111!important;color:#ddd!important;bord
 .menu-link{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:rgba(210,180,119,.12);border:1px solid rgba(210,180,119,.3);color:#f0e4cd;padding:14px;border-radius:9px}
 .menu-link-icon{font-size:19px;color:#d2b477}
 @media(max-width:600px){.menu-toggle{top:12px;left:12px}.wrap{padding-top:68px}header.panel{padding-top:24px}}
+</style>
+<style id="vuc-minimal-black">
+:root{--gold:#d5d5d5;--gold-bright:#fff;--navy:#050505;--panel:#101010;--stroke:#303030;--muted:#a0a0a0;--a:#dedede;--g:#bdbdbd;--r:#888}
+html{background:#050505;color-scheme:dark}
+body{background:#050505!important;color:#ededed!important}
+body:before{display:none!important}
+.wrap{max-width:980px}
+.panel,header.panel{background:#101010!important;border:1px solid #292929!important;border-radius:10px!important;box-shadow:none!important;backdrop-filter:none!important}
+header.panel{padding:28px 26px!important}
+header.panel:before,header.panel:after{display:none!important;content:none!important}
+.eyebrow,.menu-link-icon{color:#aaa!important}
+h1,h2,h3,.question,.review b{color:#f2f2f2!important}
+p,.muted,label{color:#a6a6a6!important}
+.notice{background:#151515!important;border:1px solid #333!important;border-left:2px solid #aaa!important;color:#ccc!important}
+input,select{background:#090909!important;border:1px solid #363636!important;color:#eee!important;border-radius:7px!important;box-shadow:none!important}
+input:focus,select:focus{border-color:#aaa!important;box-shadow:0 0 0 2px #ffffff12!important}
+button{background:#e5e5e5!important;color:#080808!important;border:1px solid #e5e5e5!important;border-radius:7px!important;box-shadow:none!important}
+button:hover:not(:disabled){background:#fff!important;box-shadow:none!important}
+button.secondary,.menu-close,#skip,#prev{background:#171717!important;color:#ddd!important;border:1px solid #3a3a3a!important;box-shadow:none!important}
+.stat,.pill,.feedback,#fb,#resultMeta{background:#141414!important;border:1px solid #2c2c2c!important;color:#ccc!important;box-shadow:none!important}
+.stat strong,.score{color:#eee!important;text-shadow:none!important}
+.progress{background:#292929!important}.bar{background:#ddd!important;box-shadow:none!important}
+.question{background:#141414!important;border:1px solid #303030!important;border-left:2px solid #aaa!important}
+.answer{background:#171717!important;border:1px solid #383838!important;color:#eee!important;box-shadow:none!important}
+.answer:before{background:#090909!important;border-color:#666!important;color:#ddd!important}
+.answer:hover:not(:disabled){background:#222!important;border-color:#aaa!important}
+.answer.correct{background:#202020!important;border-color:#aaa!important;color:#fff!important}
+.answer.wrong{background:#242424!important;border-color:#777!important;color:#eee!important}
+.good,.bad{color:#ddd!important}
+.tablewrap{border-color:#303030!important}
+.leaderboard-head,.leaderboard-row{background:#111!important;border-color:#303030!important;color:#ddd!important}
+.menu-toggle,.side-menu{background:#101010!important;border-color:#333!important;box-shadow:none!important}
+.menu-toggle span{background:#eee!important}
+.menu-link{background:#1a1a1a!important;border:1px solid #383838!important;color:#eee!important}
+.menu-caption,footer{color:#777!important}
+.menu-shade{background:rgba(0,0,0,.78)!important}
+@media(max-width:600px){header.panel{padding:23px 17px!important}}
 </style></head><body><button id="menuToggle" class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span><span></span></button>
 <div id="menuShade" class="menu-shade hidden"></div>
 <nav id="sideMenu" class="side-menu hidden" aria-label="Главное меню">
 <div class="menu-heading"><span>ВУЦ</span><button id="menuClose" class="menu-close" type="button" aria-label="Закрыть меню">×</button></div>
 <div class="menu-caption">НАВИГАЦИЯ</div>
-<button id="menuPersonnel" class="menu-link" type="button"><span class="menu-link-icon">▤</span>Военнослужащие</button>
+<button id="menuPersonnel" class="menu-link" type="button"><span class="menu-link-icon">▤</span>Рейтинг военнослужащих и курсантов</button>
 </nav>
 <main class="wrap">
 <header class="panel"><div class="eyebrow">AMAZING ONLINE • ROSE</div><h1>Аттестация личного состава</h1><p>Учебная проверка знаний нормативных документов воинской части.</p><div class="notice">Тест создан для игрового проекта AMAZING ONLINE ROSE. Перед применением сверяйте нормы с актуальными публикациями форума. Игровые правила не имеют силы в реальной жизни.</div></header>
@@ -237,7 +274,7 @@ button.secondary,#prev,#skip{background:#111!important;color:#ddd!important;bord
 <div class="exam-stats"><div class="stat"><small>Вопросов</small><strong>50</strong></div><div class="stat"><small>Проходной балл</small><strong>80%</strong></div></div><div class="actions"><button id="start" type="button">Начать экзамен</button><button class="secondary" id="rules">Правила проведения</button></div><div id="startStatus" class="start-status" role="status" aria-live="polite"></div><div class="feedback" style="margin-top:14px">В экзамен включены УК, ФЗ о служебных и охраняемых территориях и внутренний устав ВЧ. Всего — 50 вопросов: теория, ситуации и анализ правомерности действий.</div><div id="rulebox" class="feedback hidden">Курсант отвечает самостоятельно. На каждый вопрос выбирается один вариант. После ответа показывается пояснение. В конце выводится процент, зачёт/незачёт и разбор ошибок. Рекомендуемый проходной балл — 80%.</div></section>
 <section class="panel hidden" id="leaderboard">
 <div class="eyebrow">ВУЦ · СПИСОК ЛИЧНОГО СОСТАВА</div>
-<h2>Военнослужащие</h2>
+<h2>Рейтинг военнослужащих и курсантов</h2>
 <p class="muted">Показываются только ник, место, лучший процент и итог. Ответы и вопросы экзамена недоступны другим курсантам.</p>
 <div class="actions"><button id="refreshLeaderboard" type="button">Обновить рейтинг</button><button class="secondary" id="closeLeaderboard" type="button">Назад</button></div>
 <div id="leaderboardStatus" class="feedback" role="status" aria-live="polite" style="margin-top:14px">Загрузка рейтинга…</div>
