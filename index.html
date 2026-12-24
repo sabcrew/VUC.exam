@@ -11,16 +11,45 @@ const bank=[["УК","Какая статья УК №5-ФЗ посвящена �
 let list=[],i=0,score=0,log=[],locked=false,name="",startedAt=0,timerId=null,responses=[],optionOrders=[];
 const $=x=>document.getElementById(x);
 
+async function saveGoogleFallback(data){
+  const params=new URLSearchParams();
+  params.set("entry.1852652563",String(data.nickname||""));
+  params.set("entry.725878852",String(data.examDate||""));
+  params.set("entry.615509717",String(data.total??""));
+  params.set("entry.1681488884",String(data.correct??""));
+  params.set("entry.1478396171",String(data.wrong??""));
+  params.set("entry.222503430",String(data.percent??"")+"%");
+  params.set("entry.1586854177",data.passed?"Сдал":"Не сдал");
+  params.set("entry.607939671",String(data.elapsed||""));
+  params.set("entry.34625020",String(data.answers||""));
+  await fetch("https://docs.google.com/forms/d/e/1FAIpQLSeLEWJ6OqRuyQDOKG-SJ3gc3RDQxEy68xp8LwF_ROEBsQOxpQ/formResponse",{
+    method:"POST",
+    mode:"no-cors",
+    headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
+    body:params.toString()
+  });
+}
 async function saveResult(data){
   const status=$("saveStatus");
-  status.textContent="Отправляем результат в журнал…";
+  status.textContent="Отправляем результат в основной журнал…";
   try{
-    const response=await fetch("/.netlify/functions/save-result",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),15000);
+    let response;
+    try{
+      response=await fetch("/.netlify/functions/save-result",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data),signal:controller.signal});
+    }finally{clearTimeout(timeout)}
     const result=await response.json();
     if(!response.ok) throw new Error(result.details||result.error||"Ошибка сохранения");
-    status.textContent="✓ Результат успешно сохранён в базе ВУЦ.";
+    status.textContent="✓ Результат сохранён в Airtable.";
   }catch(error){
-    status.textContent="Не удалось сохранить результат автоматически: "+error.message+". Сообщите проверяющему.";
+    status.textContent="Airtable недоступен. Отправляем отчёт в резервную форму…";
+    try{
+      await saveGoogleFallback(data);
+      status.textContent="Резервный отчёт отправлен в Google Forms. Проверьте его появление в таблице ответов.";
+    }catch(fallbackError){
+      status.textContent="Не удалось отправить отчёт ни в Airtable, ни в Google Forms. Сообщите проверяющему.";
+    }
   }
 }
 
@@ -35,6 +64,6 @@ function draw(){locked=false;let q=list[i];$("section").textContent=(categoryOf(
 function pick(o,b,opts){locked=true;responses[i]={chosen:o.v,ok:o.ok};updateStats();[...$("answers").children].forEach((el,n)=>{el.disabled=true;el.classList.remove("correct","wrong");if(opts[n].ok)el.classList.add("correct");if(el===b&&!o.ok)el.classList.add("wrong")});$("fb").classList.remove("hidden");$("fb").innerHTML=(o.ok?'<b style="color:var(--g)">Верно.</b> ':'<b style="color:var(--r)">Неверно.</b> ')+"Правильный ответ: "+list[i][2][list[i][3]]+" · "+shortBasis(list[i]);$("next").disabled=false}
 $("next").onclick=()=>{if(!locked)return;if(i<list.length-1){i++;draw()}else if(confirm("Завершить экзамен и перейти к результатам?"))finish()};
 function skip(){if(locked)return;locked=true;responses[i]={chosen:"Не отвечено",ok:false,skipped:true};$("fb").classList.remove("hidden");$("fb").textContent="Вопрос пропущен. Правильный ответ будет доступен в итоговом разборе.";$("next").disabled=false;updateStats()}
-function finish(){if(timerId){clearInterval(timerId);timerId=null}for(let n=0;n<list.length;n++){if(!responses[n])responses[n]={chosen:"Не отвечено",ok:false,skipped:true}}log=list.map((q,n)=>({...responses[n],q}));score=responses.filter(x=>x.ok).length;$("quiz").classList.add("hidden");$("result").classList.remove("hidden");let p=Math.round(score/list.length*100);let elapsed=$("timer").textContent;const completedAt=new Date();saveResult({nickname:name,total:list.length,correct:score,wrong:list.length-score,percent:p,passed:p>=80,elapsed});$("rtitle").textContent=name+" — результат";$("score").textContent=score+" / "+list.length+" ("+p+"%)";$("verdict").textContent=(p>=80?"Зачёт. Хороший результат.":"Не зачёт. Рекомендуется повторить материал и пройти проверку повторно.")+" Время: "+elapsed+". Пропущено: "+log.filter(x=>x.skipped).length+".";$("resultMeta").innerHTML="<span>Дата и время: "+completedAt.toLocaleString("ru-RU")+"</span><span>Затрачено: "+elapsed+"</span><span>Правильных: "+score+"</span><span>Ошибок: "+(list.length-score)+"</span>";$("review").innerHTML="";log.forEach((x,n)=>{let d=document.createElement("div");d.className="review";d.innerHTML="<b>"+(n+1)+". "+x.q[1]+"</b><div class='"+(x.ok?"good":"bad")+"'>"+(x.ok?"Верно":(x.skipped?"Пропущено":"Ошибка"))+" — "+(x.skipped?"ответ не выбран":"выбран ответ: "+x.chosen)+"</div><div class='muted'>Правильный ответ: "+x.q[2][x.q[3]]+" · "+shortBasis(x.q)+"</div>";$("review").appendChild(d)})}
+function finish(){if(timerId){clearInterval(timerId);timerId=null}for(let n=0;n<list.length;n++){if(!responses[n])responses[n]={chosen:"Не отвечено",ok:false,skipped:true}}log=list.map((q,n)=>({...responses[n],q}));score=responses.filter(x=>x.ok).length;$("quiz").classList.add("hidden");$("result").classList.remove("hidden");let p=Math.round(score/list.length*100);let elapsed=$("timer").textContent;const completedAt=new Date();const examDate=[completedAt.getFullYear(),String(completedAt.getMonth()+1).padStart(2,"0"),String(completedAt.getDate()).padStart(2,"0")].join("-");const answerReport=log.map((x,n)=>(n+1)+". "+x.q[1]+"\nОтвет: "+(x.skipped?"Не отвечено":x.chosen)+"\nПравильный ответ: "+x.q[2][x.q[3]]+"\nРезультат: "+(x.ok?"Верно":"Неверно")).join("\n\n");saveResult({nickname:name,total:list.length,correct:score,wrong:list.length-score,percent:p,passed:p>=80,elapsed,examDate,answers:answerReport});$("rtitle").textContent=name+" — результат";$("score").textContent=score+" / "+list.length+" ("+p+"%)";$("verdict").textContent=(p>=80?"Зачёт. Хороший результат.":"Не зачёт. Рекомендуется повторить материал и пройти проверку повторно.")+" Время: "+elapsed+". Пропущено: "+log.filter(x=>x.skipped).length+".";$("resultMeta").innerHTML="<span>Дата и время: "+completedAt.toLocaleString("ru-RU")+"</span><span>Затрачено: "+elapsed+"</span><span>Правильных: "+score+"</span><span>Ошибок: "+(list.length-score)+"</span>";$("review").innerHTML="";log.forEach((x,n)=>{let d=document.createElement("div");d.className="review";d.innerHTML="<b>"+(n+1)+". "+x.q[1]+"</b><div class='"+(x.ok?"good":"bad")+"'>"+(x.ok?"Верно":(x.skipped?"Пропущено":"Ошибка"))+" — "+(x.skipped?"ответ не выбран":"выбран ответ: "+x.chosen)+"</div><div class='muted'>Правильный ответ: "+x.q[2][x.q[3]]+" · "+shortBasis(x.q)+"</div>";$("review").appendChild(d)})}
 $("skip").onclick=skip;$("quit").onclick=()=>{if(confirm("Завершить экзамен досрочно? Неотвеченные вопросы будут засчитаны как пропущенные."))finish()};$("again").onclick=()=>{$("result").classList.add("hidden");$("setup").classList.remove("hidden")};$("print").onclick=()=>window.print();document.addEventListener("keydown",e=>{if($("quiz").classList.contains("hidden")||locked)return;if(["1","2","3","4"].includes(e.key)){let b=$("answers").children[Number(e.key)-1];if(b)b.click()}});
 </script></body></html>
