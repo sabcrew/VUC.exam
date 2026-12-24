@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тест резервной отправки ВУЦ</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:620px;margin:40px auto;padding:0 18px;line-height:1.5;color:#18212f}
+button{padding:12px 18px;border:0;border-radius:8px;background:#2457d6;color:#fff;font-size:16px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+#status{margin-top:16px}
+</style>
+</head>
+<body>
+<h2>Проверка резервной отправки ВУЦ</h2>
+<p>Эта тестовая страница отправляет одну тестовую запись прямо в Google Форму. Airtable не затрагивается.</p>
+<button id="send">Отправить тестовый отчёт</button>
+<p id="status" role="status"></p>
+<script>
+const button=document.getElementById("send");
+const status=document.getElementById("status");
+button.addEventListener("click",async()=>{
+  button.disabled=true;
+  status.textContent="Отправляем тестовую запись…";
+  const params=new URLSearchParams();
+  params.set("entry.1852652563","VUC_FALLBACK_TEST");
+  params.set("entry.725878852","2026-12-24");
+  params.set("entry.615509717","50");
+  params.set("entry.1681488884","40");
+  params.set("entry.1478396171","10");
+  params.set("entry.222503430","80%");
+  params.set("entry.1586854177","Сдал");
+  params.set("entry.607939671","00:05");
+  params.set("entry.34625020","Тест резервной отправки с сайта ВУЦ");
+  try{
+    await fetch("https://docs.google.com/forms/d/e/1FAIpQLSeLEWJ6OqRuyQDOKG-SJ3gc3RDQxEy68xp8LwF_ROEBsQOxpQ/formResponse",{
+      method:"POST",mode:"no-cors",
+      headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},
+      body:params.toString()
+    });
+    status.textContent="Запрос отправлен. Google Forms не возвращает браузеру подтверждение, поэтому проверь таблицу ответов: должна появиться строка VUC_FALLBACK_TEST.";
+  }catch(e){
+    status.textContent="Ошибка отправки: "+(e.message||"неизвестная ошибка");
+    button.disabled=false;
+  }
+});
+</script>
+</body>
+</html>
